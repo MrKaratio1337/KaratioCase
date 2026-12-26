@@ -21,6 +21,7 @@ public class CaseManager {
 
     private final CasePlugin plugin;
     private final Map<String, CaseData> cases = new LinkedHashMap<>();
+    private final Map<BlockPositon, CaseData> casesByLocation = new HashMap<>();
 
     @Getter
     private boolean loadedSuccessfully = false;
@@ -38,6 +39,7 @@ public class CaseManager {
         loadedSuccessfully = false;
 
         Map<String, CaseData> loadedCases = new LinkedHashMap<>();
+        Map<BlockPositon, CaseData> loadedLocations = new HashMap<>();
 
         Map<String, CaseData> configuredCases = plugin.getConfigs().getCasesConfig().getCases();
         if(configuredCases == null){
@@ -68,11 +70,21 @@ public class CaseManager {
 
             if(data.getRewards() == null) data.setRewards(new ArrayList<>());
 
+            BlockPositon positon = BlockPositon.from(data.getLocation());
+
+            if (loadedLocations.putIfAbsent(positon, data) != null) {
+                plugin.getLogger().severe("Duplicate case location detected: " + id);
+                return;
+            }
+
             loadedCases.put(id, data);
         }
 
         cases.clear();
         cases.putAll(loadedCases);
+
+        casesByLocation.clear();
+        casesByLocation.putAll(loadedLocations);
 
         loadedSuccessfully = true;
     }
@@ -113,6 +125,7 @@ public class CaseManager {
         caseData.setRewards(new ArrayList<>());
 
         cases.put(normalizedId, caseData);
+        casesByLocation.put(BlockPositon.from(location), caseData);
 
         save();
 
@@ -124,8 +137,13 @@ public class CaseManager {
 
         String normalizedId = normalizeId(id);
 
-        if(!cases.containsKey(normalizedId)) return false;
-        cases.remove(normalizedId);
+        CaseData removed = cases.remove(normalizedId);
+
+        if (removed == null) return false;
+
+        if (removed.getLocation() != null) {
+            casesByLocation.remove(BlockPositon.from(removed.getLocation()), removed);
+        }
 
         save();
 
@@ -143,19 +161,13 @@ public class CaseManager {
     }
 
     public Collection<CaseData> getCases(){
-        return cases.values();
+        return Collections.unmodifiableCollection(cases.values());
     }
 
     public CaseData findByLocation(Location location){
-        if(location == null) return null;
+        if(location == null || location.getWorld() == null) return null;
 
-        for(CaseData caseData : cases.values()){
-            CaseLocation caseLocation = caseData.getLocation();
-            if(caseLocation == null) continue;
-            if(caseLocation.matches(location)) return caseData;
-        }
-
-        return null;
+        return casesByLocation.get(BlockPositon.from(location));
     }
 
     public CaseData findByBlock(Block block){
@@ -173,7 +185,13 @@ public class CaseManager {
         CaseData existing = findByLocation(newLocation);
         if(existing != null && existing != caseData) return false;
 
+        if (caseData.getLocation() != null) {
+            casesByLocation.remove(BlockPositon.from(caseData.getLocation()), caseData);
+        }
+
         caseData.setLocation(new CaseLocation(newLocation));
+
+        casesByLocation.put(BlockPositon.from(newLocation), caseData);
 
         save();
         return true;
@@ -236,5 +254,15 @@ public class CaseManager {
         if(id == null) return "";
 
         return id.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private record BlockPositon(String world, int x, int y, int z){
+        private static BlockPositon from(Location location){
+            return new BlockPositon(location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        }
+
+        private static BlockPositon from(CaseLocation location){
+            return new BlockPositon(location.getWorld(), (int) location.getX(), (int) location.getY(), (int) location.getZ());
+        }
     }
 }
