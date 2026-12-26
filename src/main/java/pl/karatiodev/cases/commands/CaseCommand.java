@@ -148,6 +148,11 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
     }
 
     private void create(Player player, String id, String name){
+        if (!plugin.getCaseManager().isValidId(id)) {
+            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getInvalidPattern()));
+            return;
+        }
+
         if(plugin.getCaseManager().exists(id)){
             player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseExist().replace("%id%", id)));
             return;

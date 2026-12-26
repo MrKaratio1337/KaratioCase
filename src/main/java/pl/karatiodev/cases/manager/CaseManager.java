@@ -14,6 +14,7 @@ import pl.karatiodev.cases.cases.CaseReward;
 import pl.karatiodev.cases.utilities.CaseItemUtility;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 public class CaseManager {
@@ -26,6 +27,12 @@ public class CaseManager {
 
     @Getter
     private final RewardManager rewardManager = new RewardManager();
+
+    private static final Pattern CASE_ID_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,32}$");
+
+    public boolean isValidId(String id) {
+        return id != null && CASE_ID_PATTERN.matcher(id).matches();
+    }
 
     public void load(){
         loadedSuccessfully = false;
@@ -90,6 +97,7 @@ public class CaseManager {
         if(!loadedSuccessfully) return null;
         if(blockType == null || !blockType.isBlock() || blockType.isAir()) return null;
         if (location == null || location.getWorld() == null) return null;
+        if (!isValidId(id)) return null;
 
         String normalizedId = normalizeId(id);
 

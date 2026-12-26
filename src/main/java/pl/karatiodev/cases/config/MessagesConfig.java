@@ -33,4 +33,5 @@ public class MessagesConfig extends OkaeriConfig {
     private String cantDeleteCaseWhileEditing = "<red>You cannot delete a case while it is being edited!";
     private String sessionIsActive = "<red>Close all case editors before reloading!";
     private String blockMustBePlaceable = "<red>You must hold a block in your hand!";
+    private String invalidPattern = "<red>Invalid case ID! Use letters, numbers, _ or - (1-32 characters).";
 }
