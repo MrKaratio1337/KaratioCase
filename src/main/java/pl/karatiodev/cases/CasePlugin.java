@@ -42,6 +42,12 @@ public class CasePlugin extends JavaPlugin {
         this.caseManager = new CaseManager(this);
         this.caseManager.load();
 
+        if (!caseManager.isLoadedSuccessfully()) {
+            getLogger().severe("Invalid cases.yml. Disabling KaratioCase.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
         this.animationManager = new AnimationManager(this);
         this.caseEditorManager = new CaseEditorManager(this);
 

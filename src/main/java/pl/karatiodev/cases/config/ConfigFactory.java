@@ -16,8 +16,13 @@ public class ConfigFactory {
             config.withSerdesPack(new SerdesBukkit());
             config.withBindFile(new File(plugin.getDataFolder(), fileName));
             config.saveDefaults();
-            config.load(true);
-            config.save();
+
+            if(type.equals(CasesConfig.class)){
+                config.load();
+            } else{
+                config.load(true);
+                config.save();
+            }
         });
     }
 }

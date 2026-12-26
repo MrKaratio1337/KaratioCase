@@ -47,6 +47,8 @@ public class CaseEditorManager {
     }
 
     public boolean save(Player player, Inventory inventory){
+        if(!plugin.getCaseManager().isLoadedSuccessfully()) return false;
+
         if(player == null || inventory == null) return false;
 
         CaseEditorSession session = sessions.get(player.getUniqueId());

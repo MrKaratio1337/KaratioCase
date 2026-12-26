@@ -19,7 +19,7 @@ public class Configs extends OkaeriConfig {
 
     public void reload(JavaPlugin plugin){
         pluginConfig.load(true);
-        casesConfig.load(true);
+        casesConfig.load();
         messagesConfig.load(true);
     }
 }

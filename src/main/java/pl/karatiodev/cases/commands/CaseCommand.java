@@ -248,6 +248,11 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
         plugin.getConfigs().reload(plugin);
         plugin.getCaseManager().load();
 
+        if (!plugin.getCaseManager().isLoadedSuccessfully()) {
+            sender.sendMessage(MessageUtility.deserialize("<red>Could not reload cases.yml! Check the console."));
+            return;
+        }
+
         sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getConfigReload()));
     }
 

@@ -22,30 +22,60 @@ public class CaseManager {
     private final Map<String, CaseData> cases = new LinkedHashMap<>();
 
     @Getter
+    private boolean loadedSuccessfully = false;
+
+    @Getter
     private final RewardManager rewardManager = new RewardManager();
 
     public void load(){
-        cases.clear();
+        loadedSuccessfully = false;
+
+        Map<String, CaseData> loadedCases = new LinkedHashMap<>();
 
         Map<String, CaseData> configuredCases = plugin.getConfigs().getCasesConfig().getCases();
-        if(configuredCases == null) return;
+        if(configuredCases == null){
+            plugin.getLogger().severe("Could not load cases.yml!");
+            return;
+        }
 
         for(Map.Entry<String, CaseData> entry : configuredCases.entrySet()){
             String id = normalizeId(entry.getKey());
-            if(id.isBlank()) return;
-
             CaseData data = entry.getValue();
 
-            if(data == null) continue;
+            if(id.isBlank() || data == null){
+                plugin.getLogger().severe("Invalid case entry: " + entry.getKey());
+                return;
+            }
+
+            if(loadedCases.containsKey(id)){
+                plugin.getLogger().severe("Duplicated case ID: " + id);
+                return;
+            }
+
+            if(data.getLocation() == null || data.getLocation().getWorld() == null || data.getBlockType() == null || !data.getBlockType().isBlock() || data.getBlockType().isAir()){
+                plugin.getLogger().severe("Invalid case data: " + id);
+                return;
+            }
+
             data.setId(id);
 
             if(data.getRewards() == null) data.setRewards(new ArrayList<>());
 
-            cases.put(id, data);
+            loadedCases.put(id, data);
         }
+
+        cases.clear();
+        cases.putAll(loadedCases);
+
+        loadedSuccessfully = true;
     }
 
     public void save(){
+        if(!loadedSuccessfully){
+            plugin.getLogger().severe("Savind cases blocked beacuse configuration loading failed!");
+            return;
+        }
+
         Map<String, CaseData> configCases = plugin.getConfigs().getCasesConfig().getCases();
         configCases.clear();
 
@@ -57,6 +87,8 @@ public class CaseManager {
     }
 
     public CaseData create(String id, String displayName, Material blockType, Location location){
+        if(!loadedSuccessfully) return null;
+
         String normalizedId = normalizeId(id);
 
         if(cases.containsKey(normalizedId)) return null;
@@ -77,6 +109,8 @@ public class CaseManager {
     }
 
     public boolean delete(String id){
+        if(!loadedSuccessfully) return false;
+
         String normalizedId = normalizeId(id);
 
         if(!cases.containsKey(normalizedId)) return false;
@@ -120,6 +154,8 @@ public class CaseManager {
     }
 
     public boolean move(String id, Location newLocation){
+        if(!loadedSuccessfully) return false;
+
         CaseData caseData = get(id);
         if(caseData == null || newLocation == null) return false;
 
