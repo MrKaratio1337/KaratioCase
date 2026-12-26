@@ -1,7 +1,5 @@
 package pl.karatiodev.cases;
 
-import dev.rollczi.litecommands.LiteCommands;
-import dev.rollczi.litecommands.bukkit.LiteBukkitFactory;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -22,8 +20,6 @@ public class CasePlugin extends JavaPlugin {
 
     @Getter
     private Configs configs;
-
-    private LiteCommands<CommandSender> liteCommands;
 
     @Getter
     private CaseManager caseManager;
@@ -52,13 +48,8 @@ public class CasePlugin extends JavaPlugin {
         this.updateChecker = new UpdateChecker(this);
         updateChecker.checkForUpdates();
 
+        this.registerCommands();
         this.registerListeners();
-
-        this.liteCommands = LiteBukkitFactory
-                .builder("karatiocase")
-                .commands(
-                        new CaseCommand(this)
-                ).build();
 
         getLogger().info("KaratioCase enabled. Loaded " + caseManager.getCases().size() + " cases.");
     }
@@ -66,10 +57,13 @@ public class CasePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if(animationManager != null) animationManager.shutdown();
-        if(liteCommands != null) liteCommands.unregister();
         if(caseManager != null) caseManager.save();
 
         instance = null;
+    }
+
+    private void registerCommands(){
+        this.getCommand("karatiocase").setExecutor(new CaseCommand(this));
     }
 
     private void registerListeners(){

@@ -1,46 +1,153 @@
 package pl.karatiodev.cases.commands;
 
-import dev.rollczi.litecommands.annotations.argument.Arg;
-import dev.rollczi.litecommands.annotations.command.Command;
-import dev.rollczi.litecommands.annotations.context.Sender;
-import dev.rollczi.litecommands.annotations.execute.Execute;
-import dev.rollczi.litecommands.annotations.permission.Permission;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.checkerframework.checker.units.qual.A;
-import org.checkerframework.checker.units.qual.Area;
 import pl.karatiodev.cases.CasePlugin;
 import pl.karatiodev.cases.cases.CaseData;
 import pl.karatiodev.cases.inventories.CaseEditorInventory;
 import pl.karatiodev.cases.utilities.MessageUtility;
 
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
-@Command(name = "case", aliases = {"cases", "karatiocase"})
-@Permission("karatiocase.admin")
 @RequiredArgsConstructor
-public class CaseCommand {
+public class CaseCommand implements CommandExecutor, TabCompleter {
 
     private final CasePlugin plugin;
 
-    @Execute
-    public void help(@Sender CommandSender sender){
+    private static final List<String> COMMANDS = List.of("create", "delete", "setpos", "list", "info", "givekey", "edit", "reload");
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("karatiocase.admin")) {
+            sender.sendMessage(MessageUtility.deserialize("<red>No permission."));
+            return true;
+        }
+        if (args.length == 0) {
+            help(sender);
+            return true;
+        }
+
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        boolean valid = switch (sub) {
+            case "create" -> args.length == 3;
+            case "delete", "info", "edit", "setpos" -> args.length == 2;
+            case "list", "reload" -> args.length == 1;
+            case "givekey" -> args.length >= 2 && args.length <= 4;
+            default -> false;
+        };
+
+        if (!valid) {
+            help(sender);
+            return true;
+        }
+
+        switch (sub) {
+            case "create", "edit", "setpos" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(MessageUtility.deserialize("<red>Only players can use this command."));
+                    return true;
+                }
+                switch (sub) {
+                    case "create" -> create(player, args[1], args[2]);
+                    case "edit" -> edit(player, args[1]);
+                    case "setpos" -> setPosition(player, args[1]);
+                }
+            }
+            case "delete" -> delete(sender, args[1]);
+            case "info" -> info(sender, args[1]);
+            case "list" -> list(sender);
+            case "reload" -> reload(sender);
+            case "givekey" -> handleGiveKey(sender, args);
+        }
+        return true;
+    }
+
+    private void handleGiveKey(CommandSender sender, String[] args) {
+        String id = args[1];
+        boolean self = args.length == 2 || (args.length == 3 && args[2].matches("[+-]?[0-9]+"));
+        int amount = 1;
+        if (args.length == 4 || (self && args.length == 3)) {
+            try {
+                amount = Integer.parseInt(args[args.length - 1]);
+            } catch (NumberFormatException ex) {
+                sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getOutOfBound()));
+                return;
+            }
+        }
+        if (self) {
+            if (sender instanceof Player player) {
+                giveKeyToTarget(sender, player, id, amount);
+            } else {
+                sender.sendMessage("Usage: /case givekey <id> <player|all> [amount]");
+            }
+            return;
+        }
+        if (!plugin.getCaseManager().exists(id)) {
+            sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseNotFound().replace("%id%", id)));
+            return;
+        }
+        giveKeyTarget(sender, id, args[2], amount);
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!sender.hasPermission("karatiocase.admin") || args.length == 0) {
+            return List.of();
+        }
+
+        List<String> options = new ArrayList<>();
+        String sub = args[0].toLowerCase(Locale.ROOT);
+
+        if (args.length == 1) {
+            options.addAll(COMMANDS);
+        } else if (args.length == 2) {
+            switch (sub) {
+                case "delete",
+                     "setpos",
+                     "info",
+                     "givekey",
+                     "edit" -> plugin.getCaseManager().getCases().forEach(data -> options.add(data.getId()));
+            }
+        } else if (sub.equals("givekey") && args.length == 3) {
+            options.add("all");
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (!(sender instanceof Player viewer) || viewer.canSee(online)) {
+                    options.add(online.getName());
+                }
+            }
+        } else if (sub.equals("givekey") && args.length == 4) {
+            options.addAll(List.of("1", "5", "10", "32", "64"));
+        }
+
+        String prefix = args[args.length - 1].toLowerCase(Locale.ROOT);
+
+        return options.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
+    }
+
+    private void help(CommandSender sender){
         sender.sendMessage(MessageUtility.deserialize("<gold>KaratioCase <gray>- admin commands"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case create <id> <name>"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case delete <id>"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case setpos <id>"));
+        sender.sendMessage(MessageUtility.deserialize("<yellow>/case givekey <id> [player|all] [amount]"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case list"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case info <id>"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case edit <id>"));
         sender.sendMessage(MessageUtility.deserialize("<yellow>/case reload"));
     }
 
-    @Execute(name = "create")
-    public void create(@Sender Player player, @Arg String id, @Arg String name){
+    private void create(Player player, String id, String name){
         if(plugin.getCaseManager().exists(id)){
             player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseExist().replace("%id%", id)));
             return;
@@ -64,19 +171,16 @@ public class CaseCommand {
         player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseCreated().replace("%id%", caseData.getId()).replace("%type%", blockType.name())));
     }
 
-    @Execute(name = "delete")
-    public void delete(@Sender CommandSender sender, @Arg String id){
+    private void delete(CommandSender sender, String id){
         if(!plugin.getCaseManager().delete(id)){
             sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseNotFound().replace("%id%", id)));
             return;
         }
 
-        plugin.getCaseManager().delete(id);
         sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseDeleted().replace("%id%", id)));
     }
 
-    @Execute(name = "setpos")
-    public void setPosition(@Sender Player player, @Arg String id){
+    private void setPosition(Player player, String id){
         CaseData caseData = plugin.getCaseManager().get(id);
 
         if(caseData == null){
@@ -89,12 +193,10 @@ public class CaseCommand {
             return;
         }
 
-        plugin.getCaseManager().move(id, player.getLocation());
         player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getPositionChanged().replace("%id%", caseData.getId())));
     }
 
-    @Execute(name = "list")
-    public void list(@Sender CommandSender sender){
+    private void list(CommandSender sender){
         if(plugin.getCaseManager().getCases().isEmpty()){
             sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getNoChests()));
             return;
@@ -106,8 +208,7 @@ public class CaseCommand {
         });
     }
 
-    @Execute(name = "info")
-    public void info(@Sender CommandSender sender, @Arg String id){
+    private void info(CommandSender sender, String id){
         CaseData caseData = plugin.getCaseManager().get(id);
 
         if(caseData == null){
@@ -123,36 +224,10 @@ public class CaseCommand {
         sender.sendMessage(MessageUtility.deserialize("<gray>Rewards size <yellow>" + caseData.getRewards().size()));
     }
 
-    @Execute(name = "givekey")
-    public void giveKey(@Sender CommandSender sender, @Arg String id){
-        if(!(sender instanceof Player player)){
-            sender.sendMessage(MessageUtility.deserialize("<red>That subcommand must be used by player"));
-            return;
-        }
-
-        giveKeyToTarget(sender, player, id, 1);
-    }
-
-    @Execute(name = "givekey")
-    public void giveKeyAmount(@Sender Player sender, @Arg String id, @Arg int amount){
-        giveKeyToTarget(sender, sender, id, amount);
-    }
-
-    @Execute(name = "givekey")
-    public void giveKeyToPlayer(@Sender CommandSender sender, @Arg String id, @Arg String targetName){
-        giveKeyTarget(sender, id, targetName, 1);
-    }
-
-    @Execute(name = "givekey")
-    public void giveKeyToPlayerAmount(@Sender CommandSender sender, @Arg String id, @Arg String targetName, @Arg int amount){
-        giveKeyTarget(sender, id, targetName, amount);
-    }
-
-    @Execute(name = "edit")
-    public void edit(@Sender Player player, @Arg String id){
+    private void edit(Player player, String id){
         CaseData caseData = plugin.getCaseManager().get(id);
         if(caseData == null){
-            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseNotFound()));
+            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseNotFound().replace("%id%", id)));
             return;
         }
 
@@ -169,8 +244,7 @@ public class CaseCommand {
         CaseEditorInventory.open(player, caseData);
     }
 
-    @Execute(name = "reload")
-    public void reload(@Sender CommandSender sender){
+    private void reload(CommandSender sender){
         plugin.getConfigs().reload(plugin);
         plugin.getCaseManager().load();
 
@@ -249,3 +323,4 @@ public class CaseCommand {
         }
     }
 }
+
