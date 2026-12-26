@@ -88,6 +88,8 @@ public class CaseManager {
 
     public CaseData create(String id, String displayName, Material blockType, Location location){
         if(!loadedSuccessfully) return null;
+        if(blockType == null || !blockType.isBlock() || blockType.isAir()) return null;
+        if (location == null || location.getWorld() == null) return null;
 
         String normalizedId = normalizeId(id);
 

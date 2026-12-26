@@ -32,4 +32,5 @@ public class MessagesConfig extends OkaeriConfig {
     private String caseIsEditingNow = "<red>Another administrator is editing this case!";
     private String cantDeleteCaseWhileEditing = "<red>You cannot delete a case while it is being edited!";
     private String sessionIsActive = "<red>Close all case editors before reloading!";
+    private String blockMustBePlaceable = "<red>You must hold a block in your hand!";
 }

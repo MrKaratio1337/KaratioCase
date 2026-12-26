@@ -161,6 +161,11 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
 
         Material blockType = heldItem.getType();
 
+        if (!blockType.isBlock() || blockType.isAir()) {
+            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getBlockMustBePlaceable()));
+            return;
+        }
+
         CaseData caseData = plugin.getCaseManager().create(id, name, blockType, player.getLocation());
 
         if(caseData == null){
