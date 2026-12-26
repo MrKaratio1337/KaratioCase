@@ -102,6 +102,7 @@ public class CaseManager {
         String normalizedId = normalizeId(id);
 
         if(cases.containsKey(normalizedId)) return null;
+        if(findByLocation(location) != null) return null;
 
         CaseData caseData = new CaseData();
 
@@ -167,7 +168,10 @@ public class CaseManager {
         if(!loadedSuccessfully) return false;
 
         CaseData caseData = get(id);
-        if(caseData == null || newLocation == null) return false;
+        if(caseData == null || newLocation == null || newLocation.getWorld() == null) return false;
+
+        CaseData existing = findByLocation(newLocation);
+        if(existing != null && existing != caseData) return false;
 
         caseData.setLocation(new CaseLocation(newLocation));
 

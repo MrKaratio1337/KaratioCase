@@ -171,6 +171,11 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
+        if (plugin.getCaseManager().findByLocation(player.getLocation()) != null) {
+            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseAlreadyInLocation()));
+            return;
+        }
+
         CaseData caseData = plugin.getCaseManager().create(id, name, blockType, player.getLocation());
 
         if(caseData == null){

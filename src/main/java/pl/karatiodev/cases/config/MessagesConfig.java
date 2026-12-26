@@ -34,4 +34,5 @@ public class MessagesConfig extends OkaeriConfig {
     private String sessionIsActive = "<red>Close all case editors before reloading!";
     private String blockMustBePlaceable = "<red>You must hold a block in your hand!";
     private String invalidPattern = "<red>Invalid case ID! Use letters, numbers, _ or - (1-32 characters).";
+    private String caseAlreadyInLocation = "<red>There is already a case at this location!";
 }
