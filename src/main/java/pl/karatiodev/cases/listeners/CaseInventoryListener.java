@@ -74,23 +74,36 @@ public class CaseInventoryListener implements Listener {
     }
 
     private void handleEditorClick(InventoryClickEvent event, Player player){
-        if(event.getClick() == ClickType.DOUBLE_CLICK
-                || event.getClick() == ClickType.NUMBER_KEY
-                || event.getClick() == ClickType.SHIFT_LEFT
-                || event.getClick() == ClickType.SHIFT_RIGHT
-                || event.getClick() == ClickType.SWAP_OFFHAND
-                || event.getClick() == ClickType.CONTROL_DROP
-                || event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY
-                || event.getAction() == InventoryAction.HOTBAR_SWAP
-                || event.getAction() == InventoryAction.COLLECT_TO_CURSOR){
-            event.setCancelled(true);
+        event.setCancelled(true);
+
+        if(!player.hasPermission("karatiocase.admin")) return;
+        if(!plugin.getCaseEditorManager().isEditing(player)) return;
+        if(event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) return;
+
+        Inventory inventory = event.getView().getTopInventory();
+
+        int slot = event.getRawSlot();
+        if(slot < 0) return;
+        if(event.getClickedInventory() == null) return;
+
+        if(event.getClickedInventory().equals(player.getInventory())){
+            ItemStack clicked = event.getCurrentItem();
+            if(clicked == null || clicked.getType().isAir()) return;
+
+            for(int rewardSlot : plugin.getCaseEditorManager().getRewardSlots()){
+                ItemStack current = inventory.getItem(rewardSlot);
+
+                if(current == null || current.getType().isAir()) {
+                    inventory.setItem(rewardSlot, clicked.clone());
+                    return;
+                }
+            }
+
+            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getEditorInventoryFull()));
             return;
         }
 
-        int slot = event.getRawSlot();
-
-        if(slot < 0) return;
-        if(slot >= event.getView().getTopInventory().getSize()) return;
+        if(slot >= inventory.getSize()) return;
 
         if(slot == 45){
             event.setCancelled(true);
@@ -118,7 +131,7 @@ public class CaseInventoryListener implements Listener {
         }
 
         if (!isRewardSlot(slot)) {
-            event.setCancelled(true);
+            inventory.setItem(slot, null);
         }
     }
 
@@ -184,7 +197,9 @@ public class CaseInventoryListener implements Listener {
             event.setCancelled(true);
         }
 
-        if(!(event.getView().getTopInventory().getHolder() instanceof CaseEditorHolder)) return;
+        if (event.getView().getTopInventory().getHolder() instanceof CaseEditorHolder) {
+            event.setCancelled(true);
+        }
 
         for(int rawSlot : event.getRawSlots()) {
             if (rawSlot >= event.getView().getTopInventory().getSize()) continue;
@@ -212,6 +227,12 @@ public class CaseInventoryListener implements Listener {
 
         if(event.getDestination().getHolder() instanceof PreviewHolder
                 || event.getSource().getHolder() instanceof PreviewHolder) event.setCancelled(true);
+
+        if (event.getSource().getHolder() instanceof CaseEditorHolder
+                || event.getDestination().getHolder() instanceof CaseEditorHolder) {
+
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -220,20 +241,7 @@ public class CaseInventoryListener implements Listener {
         if(!(event.getInventory().getHolder() instanceof CaseEditorHolder)) return;
         if(!plugin.getCaseEditorManager().isEditing(player)) return;
 
-        List<ItemStack> items = plugin.getCaseEditorManager().getEditorItems(event.getInventory());
         plugin.getCaseEditorManager().remove(player);
-
-        for(ItemStack item : items){
-            if(item == null || item.getType().isAir())continue;
-
-            var leftovers = player.getInventory().addItem(item);
-
-            for(ItemStack leftover : leftovers.values()){
-                if(leftover == null || leftover.getType().isAir()) continue;
-
-                player.getWorld().dropItemNaturally(player.getLocation(), leftover);
-            }
-        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

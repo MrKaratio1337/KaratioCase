@@ -28,4 +28,5 @@ public class MessagesConfig extends OkaeriConfig {
     private String animationDisabled = "<red>Animation disabled";
     private String handEmpty = "<red>Your hand cant be empty.";
     private String playerOffline = "<red>Player with name <yellow>%player%</yellow> is offline.";
+    private String editorInventoryFull = "<red>Editor inventory is full!";
 }
