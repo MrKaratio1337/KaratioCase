@@ -29,4 +29,7 @@ public class MessagesConfig extends OkaeriConfig {
     private String handEmpty = "<red>Your hand cant be empty.";
     private String playerOffline = "<red>Player with name <yellow>%player%</yellow> is offline.";
     private String editorInventoryFull = "<red>Editor inventory is full!";
+    private String caseIsEditingNow = "<red>Another administrator is editing this case!";
+    private String cantDeleteCaseWhileEditing = "<red>You cannot delete a case while it is being edited!";
+    private String sessionIsActive = "<red>Close all case editors before reloading!";
 }

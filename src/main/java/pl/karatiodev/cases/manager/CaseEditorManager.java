@@ -25,6 +25,16 @@ public class CaseEditorManager {
         return player != null && sessions.containsKey(player.getUniqueId());
     }
 
+    public boolean isCaseBeingEdited(String id){
+        if(id == null) return false;
+
+        return sessions.values().stream().anyMatch(session -> session.getCaseId().equalsIgnoreCase(id));
+    }
+
+    public boolean hasActiveSessions(){
+        return !sessions.isEmpty();
+    }
+
     public CaseEditorSession getSession(Player player){
         if(player == null) return null;
 
@@ -35,6 +45,7 @@ public class CaseEditorManager {
         if(player == null || caseData == null) return;
 
         if(isEditing(player)) return;
+        if (isCaseBeingEdited(caseData.getId())) return;
 
         CaseEditorSession session = new CaseEditorSession(player.getUniqueId(), caseData.getId(), caseData.getRewards());
         sessions.put(player.getUniqueId(), session);

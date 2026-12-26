@@ -172,6 +172,11 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
     }
 
     private void delete(CommandSender sender, String id){
+        if (plugin.getCaseEditorManager().isCaseBeingEdited(id)) {
+            sender.sendMessage(MessageUtility.deserialize("<red>You cannot delete a case while it is being edited!"));
+            return;
+        }
+
         if(!plugin.getCaseManager().delete(id)){
             sender.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseNotFound().replace("%id%", id)));
             return;
@@ -241,10 +246,19 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
+        if (plugin.getCaseEditorManager().isCaseBeingEdited(caseData.getId())) {
+            player.sendMessage(MessageUtility.deserialize(plugin.getConfigs().getMessagesConfig().getCaseIsEditingNow()));
+            return;
+        }
+
         CaseEditorInventory.open(player, caseData);
     }
 
     private void reload(CommandSender sender){
+        if (plugin.getCaseEditorManager().hasActiveSessions()) {
+            sender.sendMessage(MessageUtility.deserialize("<red>Close all case editors before reloading!"));
+            return;
+        }
         plugin.getConfigs().reload(plugin);
         plugin.getCaseManager().load();
 
