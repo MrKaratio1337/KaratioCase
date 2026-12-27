@@ -262,6 +262,7 @@ public class AnimationManager {
         ItemStack item = reward.getItem().clone();
 
         giveReward(player, item);
+        playRewardSound(player);
     }
 
     private ItemStack createRandomDisplayItem(List<CaseReward> rewards){
