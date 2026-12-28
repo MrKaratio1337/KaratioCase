@@ -63,7 +63,6 @@ public class CasePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if(animationManager != null) animationManager.shutdown();
-        if(caseManager != null) caseManager.save();
 
         instance = null;
     }
