@@ -36,7 +36,7 @@ public class CaseManager {
     }
 
     public void invalidateLoadState(){
-        this.loadedSuccessfully = true;
+        this.loadedSuccessfully = false;
     }
 
     public void load(){
