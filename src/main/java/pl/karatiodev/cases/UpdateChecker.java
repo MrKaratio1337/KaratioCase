@@ -14,13 +14,13 @@ public class UpdateChecker {
     private final CasePlugin plugin;
 
     @Getter
-    private String latestVersion;
+    private volatile String latestVersion;
 
     @Getter
-    private boolean updateAvailable = false;
+    private volatile boolean updateAvailable = false;
 
     @Getter
-    private boolean checked = false;
+    private volatile boolean checked = false;
 
     public UpdateChecker(CasePlugin plugin){
         this.plugin = plugin;
