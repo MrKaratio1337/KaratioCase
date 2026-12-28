@@ -21,7 +21,7 @@ public class CaseManager {
 
     private final CasePlugin plugin;
     private final Map<String, CaseData> cases = new LinkedHashMap<>();
-    private final Map<BlockPositon, CaseData> casesByLocation = new HashMap<>();
+    private final Map<BlockPosition, CaseData> casesByLocation = new HashMap<>();
 
     @Getter
     private boolean loadedSuccessfully = false;
@@ -43,7 +43,7 @@ public class CaseManager {
         loadedSuccessfully = false;
 
         Map<String, CaseData> loadedCases = new LinkedHashMap<>();
-        Map<BlockPositon, CaseData> loadedLocations = new HashMap<>();
+        Map<BlockPosition, CaseData> loadedLocations = new HashMap<>();
 
         Map<String, CaseData> configuredCases = plugin.getConfigs().getCasesConfig().getCases();
         if(configuredCases == null){
@@ -61,7 +61,7 @@ public class CaseManager {
             }
 
             if(loadedCases.containsKey(id)){
-                plugin.getLogger().severe("Duplicated case ID: " + id);
+                plugin.getLogger().severe("Duplicate case ID: " + id);
                 return;
             }
 
@@ -79,9 +79,9 @@ public class CaseManager {
 
             if(data.getRewards() == null) data.setRewards(new ArrayList<>());
 
-            BlockPositon positon = BlockPositon.from(data.getLocation());
+            BlockPosition position = BlockPosition.from(data.getLocation());
 
-            if (loadedLocations.putIfAbsent(positon, data) != null) {
+            if (loadedLocations.putIfAbsent(position, data) != null) {
                 plugin.getLogger().severe("Duplicate case location detected: " + id);
                 return;
             }
@@ -100,7 +100,7 @@ public class CaseManager {
 
     public void save(){
         if(!loadedSuccessfully){
-            plugin.getLogger().severe("Savind cases blocked beacuse configuration loading failed!");
+            plugin.getLogger().severe("Saving cases blocked because configuration loading failed!");
             return;
         }
 
@@ -132,7 +132,7 @@ public class CaseManager {
         caseData.setRewards(new ArrayList<>());
 
         cases.put(normalizedId, caseData);
-        casesByLocation.put(BlockPositon.from(location), caseData);
+        casesByLocation.put(BlockPosition.from(location), caseData);
 
         save();
 
@@ -149,7 +149,7 @@ public class CaseManager {
         if (removed == null) return false;
 
         if (removed.getLocation() != null) {
-            casesByLocation.remove(BlockPositon.from(removed.getLocation()), removed);
+            casesByLocation.remove(BlockPosition.from(removed.getLocation()), removed);
         }
 
         save();
@@ -174,7 +174,7 @@ public class CaseManager {
     public CaseData findByLocation(Location location){
         if(location == null || location.getWorld() == null) return null;
 
-        return casesByLocation.get(BlockPositon.from(location));
+        return casesByLocation.get(BlockPosition.from(location));
     }
 
     public CaseData findByBlock(Block block){
@@ -193,12 +193,12 @@ public class CaseManager {
         if(existing != null && existing != caseData) return false;
 
         if (caseData.getLocation() != null) {
-            casesByLocation.remove(BlockPositon.from(caseData.getLocation()), caseData);
+            casesByLocation.remove(BlockPosition.from(caseData.getLocation()), caseData);
         }
 
         caseData.setLocation(new CaseLocation(newLocation));
 
-        casesByLocation.put(BlockPositon.from(newLocation), caseData);
+        casesByLocation.put(BlockPosition.from(newLocation), caseData);
 
         save();
         return true;
@@ -270,13 +270,13 @@ public class CaseManager {
         return Double.isFinite(location.getX()) && Double.isFinite(location.getY()) && Double.isFinite(location.getZ());
     }
 
-    private record BlockPositon(String world, int x, int y, int z){
-        private static BlockPositon from(Location location){
-            return new BlockPositon(location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+    private record BlockPosition(String world, int x, int y, int z){
+        private static BlockPosition from(Location location){
+            return new BlockPosition(location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
         }
 
-        private static BlockPositon from(CaseLocation location){
-            return new BlockPositon(location.getWorld(), (int) Math.floor(location.getX()), (int) Math.floor(location.getY()), (int) Math.floor(location.getZ()));
+        private static BlockPosition from(CaseLocation location){
+            return new BlockPosition(location.getWorld(), (int) Math.floor(location.getX()), (int) Math.floor(location.getY()), (int) Math.floor(location.getZ()));
         }
     }
 }
