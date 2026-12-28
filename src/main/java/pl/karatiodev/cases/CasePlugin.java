@@ -13,6 +13,8 @@ import pl.karatiodev.cases.manager.AnimationManager;
 import pl.karatiodev.cases.manager.CaseEditorManager;
 import pl.karatiodev.cases.manager.CaseManager;
 
+import java.util.logging.Level;
+
 public class CasePlugin extends JavaPlugin {
 
     @Getter
@@ -37,10 +39,16 @@ public class CasePlugin extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        this.configs = new Configs(this);
+        try{
+            this.configs = new Configs(this);
 
-        this.caseManager = new CaseManager(this);
-        this.caseManager.load();
+            this.caseManager = new CaseManager(this);
+            this.caseManager.load();
+        } catch (RuntimeException e){
+            getLogger().log(Level.SEVERE, "Failed to load configuration files. Disabling KaratioCase.", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         if (!caseManager.isLoadedSuccessfully()) {
             getLogger().severe("Invalid cases.yml. Disabling KaratioCase.");
