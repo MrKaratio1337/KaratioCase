@@ -266,7 +266,7 @@ public class CaseManager {
         }
 
         private static BlockPositon from(CaseLocation location){
-            return new BlockPositon(location.getWorld(), (int) location.getX(), (int) location.getY(), (int) location.getZ());
+            return new BlockPositon(location.getWorld(), (int) Math.floor(location.getX()), (int) Math.floor(location.getY()), (int) Math.floor(location.getZ()));
         }
     }
 }
