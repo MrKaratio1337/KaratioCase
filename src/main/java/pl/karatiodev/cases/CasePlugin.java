@@ -77,6 +77,7 @@ public class CasePlugin extends JavaPlugin {
 
     private void registerCommands(){
         this.getCommand("karatiocase").setExecutor(new CaseCommand(this));
+        this.getCommand("karatiocase").setTabCompleter(new CaseCommand(this));
     }
 
     private void registerListeners(){
