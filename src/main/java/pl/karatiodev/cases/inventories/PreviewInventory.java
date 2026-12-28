@@ -19,6 +19,11 @@ public final class PreviewInventory {
         var guiConfig = plugin.getConfigs().getPluginConfig().getGui();
 
         int size = normalizeSize(guiConfig.getPreviewSize());
+        if(!isValidSlot(guiConfig.getAnimatedButtonSlot(), size) || !isValidSlot(guiConfig.getInstantButtonSlot(), size) || !isValidSlot(guiConfig.getCloseButtonSlot(), size)){
+            plugin.getLogger().warning("Invalid GUI button slots for inventory size " + size);
+            return;
+        }
+
         String title = guiConfig.getPreviewTitle().replace("%case%", caseData.getDisplayName());
 
         PreviewHolder holder = new PreviewHolder(caseData);
@@ -38,7 +43,6 @@ public final class PreviewInventory {
             if(rewardSlot >= 44) break;
 
             inventory.setItem(rewardSlot, CaseItemUtility.createDisplayReward(reward.getItem(), reward.getChance()));
-
 
             rewardSlot++;
 
@@ -68,5 +72,9 @@ public final class PreviewInventory {
     private static Material materialOrDefault(String name, Material fallback){
         Material material = Material.matchMaterial(name);
         return material == null ? fallback : material;
+    }
+
+    private static boolean isValidSlot(int slot, int size){
+        return slot >= 0 && slot < size;
     }
 }
