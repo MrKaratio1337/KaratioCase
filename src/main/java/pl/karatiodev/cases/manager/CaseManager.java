@@ -107,9 +107,7 @@ public class CaseManager {
         Map<String, CaseData> configCases = plugin.getConfigs().getCasesConfig().getCases();
         configCases.clear();
 
-        for(Map.Entry<String, CaseData> entry : cases.entrySet()){
-            configCases.put(entry.getKey(), entry.getValue());
-        }
+        configCases.putAll(cases);
 
         plugin.getConfigs().getCasesConfig().save();
     }
