@@ -35,6 +35,10 @@ public class CaseManager {
         return id != null && CASE_ID_PATTERN.matcher(id).matches();
     }
 
+    public void invalidateLoadState(){
+        this.loadedSuccessfully = true;
+    }
+
     public void load(){
         loadedSuccessfully = false;
 

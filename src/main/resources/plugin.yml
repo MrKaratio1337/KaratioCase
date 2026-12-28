@@ -1,6 +1,6 @@
 main: pl.karatiodev.cases.CasePlugin
 name: KaratioCase
-version: 1.0-BETA-3
+version: 1.0-ALPHA-5
 author: MrKaratio1337
 api-version: 1.13
 

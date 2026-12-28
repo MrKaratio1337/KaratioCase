@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.logging.Level;
 
 @RequiredArgsConstructor
 public class CaseCommand implements CommandExecutor, TabCompleter {
@@ -274,8 +275,17 @@ public class CaseCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(MessageUtility.deserialize("<red>Close all case editors before reloading!"));
             return;
         }
-        plugin.getConfigs().reload(plugin);
-        plugin.getCaseManager().load();
+
+        plugin.getCaseManager().invalidateLoadState();
+
+        try{
+            plugin.getConfigs().reload(plugin);
+            plugin.getCaseManager().load();
+        } catch (RuntimeException e){
+            plugin.getLogger().log(Level.SEVERE, "Failed to reload configuration files.", e);
+            sender.sendMessage(MessageUtility.deserialize("<red>Configuration reload failed! Check the console."));
+            return;
+        }
 
         if (!plugin.getCaseManager().isLoadedSuccessfully()) {
             sender.sendMessage(MessageUtility.deserialize("<red>Could not reload cases.yml! Check the console."));
