@@ -14,6 +14,7 @@ import pl.karatiodev.cases.cases.CaseReward;
 import pl.karatiodev.cases.utilities.CaseItemUtility;
 
 import java.util.*;
+import java.util.logging.Level;
 import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
@@ -109,7 +110,14 @@ public class CaseManager {
 
         configCases.putAll(cases);
 
-        plugin.getConfigs().getCasesConfig().save();
+        try {
+            plugin.getConfigs().getCasesConfig().save();
+        } catch (RuntimeException e) {
+            loadedSuccessfully = false;
+
+            plugin.getLogger().log(Level.SEVERE, "Failed to save cases.yml. Further writes have been blocked.", e);
+            throw e;
+        }
     }
 
     public CaseData create(String id, String displayName, Material blockType, Location location){
