@@ -65,8 +65,13 @@ public class CaseManager {
                 return;
             }
 
-            if(data.getLocation() == null || data.getLocation().getWorld() == null || data.getBlockType() == null || !data.getBlockType().isBlock() || data.getBlockType().isAir()){
-                plugin.getLogger().severe("Invalid case data: " + id);
+            if(!isValidLocation(data.getLocation())){
+                plugin.getLogger().severe("Invalid location for case: " + id);
+                return;
+            }
+
+            if(data.getBlockType() == null || !data.getBlockType().isBlock() || data.getBlockType().isAir()){
+                plugin.getLogger().severe("Invalid block material for case: " + id);
                 return;
             }
 
@@ -258,6 +263,13 @@ public class CaseManager {
         if(id == null) return "";
 
         return id.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean isValidLocation(CaseLocation location){
+        if(location == null) return false;
+        if(location.getWorld() == null || location.getWorld().isBlank()) return false;
+
+        return Double.isFinite(location.getX()) && Double.isFinite(location.getY()) && Double.isFinite(location.getZ());
     }
 
     private record BlockPositon(String world, int x, int y, int z){
