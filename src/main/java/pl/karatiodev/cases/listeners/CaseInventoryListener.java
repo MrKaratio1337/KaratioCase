@@ -192,22 +192,9 @@ public class CaseInventoryListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrag(InventoryDragEvent event){
-        if(event.getView().getTopInventory().getHolder() instanceof PreviewHolder
-        || event.getView().getTopInventory().getHolder() instanceof AnimationHolder){
+        var holder = event.getView().getTopInventory().getHolder();
+        if(holder instanceof PreviewHolder || holder instanceof AnimationHolder || holder instanceof CaseEditorHolder){
             event.setCancelled(true);
-        }
-
-        if (event.getView().getTopInventory().getHolder() instanceof CaseEditorHolder) {
-            event.setCancelled(true);
-        }
-
-        for(int rawSlot : event.getRawSlots()) {
-            if (rawSlot >= event.getView().getTopInventory().getSize()) continue;
-
-            if (!isRewardSlot(rawSlot)) {
-                event.setCancelled(true);
-                return;
-            }
         }
     }
 
