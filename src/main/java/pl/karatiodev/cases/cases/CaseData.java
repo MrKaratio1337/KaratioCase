@@ -4,6 +4,7 @@ import eu.okaeri.configs.OkaeriConfig;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
+import pl.karatiodev.cases.config.section.CaseAppearanceSection;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,4 +19,5 @@ public class CaseData extends OkaeriConfig {
     private CaseLocation location = new CaseLocation();
     private CaseKey key = new CaseKey();
     private List<CaseReward> rewards = new ArrayList<>();
+    private CaseAppearanceSection appearance = new CaseAppearanceSection();
 }

@@ -11,6 +11,7 @@ import pl.karatiodev.cases.CasePlugin;
 import pl.karatiodev.cases.cases.CaseData;
 import pl.karatiodev.cases.cases.CaseLocation;
 import pl.karatiodev.cases.cases.CaseReward;
+import pl.karatiodev.cases.config.section.CaseAppearanceSection;
 import pl.karatiodev.cases.utilities.CaseItemUtility;
 
 import java.util.*;
@@ -77,6 +78,7 @@ public class CaseManager {
             }
 
             data.setId(id);
+            if(data.getAppearance() == null) data.setAppearance(new CaseAppearanceSection());
 
             if(data.getRewards() == null) data.setRewards(new ArrayList<>());
 
