@@ -1,5 +1,6 @@
 package pl.karatiodev.cases.config.section;
 
+import eu.okaeri.configs.OkaeriConfig;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,7 +9,7 @@ import java.util.List;
 
 @Getter
 @Setter
-public class GuiDecorationSection {
+public class GuiDecorationSection extends OkaeriConfig {
 
     private String material = "GRAY_STAINED_GLASS_PANE";
     private String name = " ";
