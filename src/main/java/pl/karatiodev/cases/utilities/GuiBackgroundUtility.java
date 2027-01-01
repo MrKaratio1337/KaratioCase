@@ -69,4 +69,16 @@ public class GuiBackgroundUtility {
                 return false;
         return true;
     }
+
+    public static int resolveSize(List<String> background, int defaultSize){
+        if(background == null || background.isEmpty()) return defaultSize;
+
+        int rows = background.size();
+        if(rows < 1 || rows > 6) return defaultSize;
+
+        for(String row : background)
+            if(row == null || row.length() != 9)
+                return defaultSize;
+        return rows * 9;
+    }
 }

@@ -19,13 +19,15 @@ public final class PreviewInventory {
 
         var guiConfig = plugin.getConfigs().getPluginConfig().getGui();
 
+        var appearance = caseData.getAppearance();
+
         int size = normalizeSize(guiConfig.getPreviewSize());
+
+        if (appearance != null && appearance.isEnabled()) size = GuiBackgroundUtility.resolveSize(appearance.getBackground(), size);
         if(!isValidSlot(guiConfig.getAnimatedButtonSlot(), size) || !isValidSlot(guiConfig.getInstantButtonSlot(), size) || !isValidSlot(guiConfig.getCloseButtonSlot(), size)){
             plugin.getLogger().warning("Invalid GUI button slots for inventory size " + size);
             return;
         }
-
-        var appearance = caseData.getAppearance();
 
         var title = MessageUtility.guiTitle(appearance != null && appearance.isEnabled() ? appearance.getPreviewTitle() : null, guiConfig.getPreviewTitle(), caseData);
 
@@ -43,7 +45,7 @@ public final class PreviewInventory {
             if(reward == null) continue;
             if(reward.getItem() == null) continue;
             if(reward.getChance() <= 0) continue;
-            if(rewardSlot >= 44) break;
+            if(rewardSlot >= Math.min(44, size)) break;
 
             inventory.setItem(rewardSlot, CaseItemUtility.createDisplayReward(reward.getItem(), reward.getChance()));
 
