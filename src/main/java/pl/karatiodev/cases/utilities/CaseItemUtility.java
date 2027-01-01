@@ -106,7 +106,8 @@ public class CaseItemUtility {
         }
 
         String chanceText = formatChance(chance);
-        format = format.replace("%chance%", chanceText);
+
+        format = format.replace("%chance%%", "%chance%").replace("%chance%", chanceText + "%");
 
         result.add(MessageUtility.deserialize(format).decoration(TextDecoration.ITALIC, false));
         return result;
