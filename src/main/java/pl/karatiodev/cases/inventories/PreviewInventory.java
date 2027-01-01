@@ -9,6 +9,7 @@ import pl.karatiodev.cases.CasePlugin;
 import pl.karatiodev.cases.cases.CaseData;
 import pl.karatiodev.cases.cases.CaseReward;
 import pl.karatiodev.cases.utilities.CaseItemUtility;
+import pl.karatiodev.cases.utilities.GuiBackgroundUtility;
 import pl.karatiodev.cases.utilities.MessageUtility;
 
 public final class PreviewInventory {
@@ -31,7 +32,7 @@ public final class PreviewInventory {
         holder.setInventory(inventory);
 
         for(int slot = 0; slot < size; slot++){
-            inventory.setItem(slot, CaseInventoryItems.createFiller());
+            GuiBackgroundUtility.apply(inventory, caseData.getAppearance());
         }
 
         int rewardSlot = 10;
