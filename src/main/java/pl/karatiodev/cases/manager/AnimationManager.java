@@ -56,11 +56,13 @@ public class AnimationManager {
         var guiConfig = plugin.getConfigs().getPluginConfig().getGui();
 
         int inventorySize = normalizeInventorySize(guiConfig.getAnimationSize());
-        String title = guiConfig.getAnimationTitle().replace("%case%", caseData.getDisplayName());
+        var appearance = caseData.getAppearance();
+
+        var title = MessageUtility.guiTitle(appearance != null && appearance.isEnabled() ? appearance.getAnimationTitle() : null, guiConfig.getAnimationTitle(), caseData);
 
         AnimationHolder holder = new AnimationHolder(caseData);
 
-        Inventory inventory = Bukkit.createInventory(holder, inventorySize, MessageUtility.deserialize(title));
+        Inventory inventory = Bukkit.createInventory(holder, inventorySize, title);
         holder.setInventory(inventory);
 
         fillAnimationBackground(inventory);

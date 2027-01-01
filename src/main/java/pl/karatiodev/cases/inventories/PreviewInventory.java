@@ -25,10 +25,12 @@ public final class PreviewInventory {
             return;
         }
 
-        String title = guiConfig.getPreviewTitle().replace("%case%", caseData.getDisplayName());
+        var appearance = caseData.getAppearance();
+
+        var title = MessageUtility.guiTitle(appearance != null && appearance.isEnabled() ? appearance.getPreviewTitle() : null, guiConfig.getPreviewTitle(), caseData);
 
         PreviewHolder holder = new PreviewHolder(caseData);
-        Inventory inventory = Bukkit.createInventory(holder, size, MessageUtility.deserialize(title));
+        Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.setInventory(inventory);
 
         for(int slot = 0; slot < size; slot++){

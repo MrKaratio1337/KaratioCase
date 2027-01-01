@@ -3,6 +3,7 @@ package pl.karatiodev.cases.utilities;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import pl.karatiodev.cases.cases.CaseData;
 
 import java.util.Map;
 
@@ -29,5 +30,12 @@ public class MessageUtility {
         }
 
         return MINI_MESSAGE.deserialize(result);
+    }
+
+    public static Component guiTitle(String customTitle, String defaultTitle, CaseData caseData){
+        String title = customTitle == null || customTitle.isBlank() ? defaultTitle : customTitle;
+        if(title == null) title = "";
+
+        return deserialize(title.replace("%case%", caseData.getDisplayName()).replace("%id%", caseData.getId()));
     }
 }

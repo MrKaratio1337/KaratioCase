@@ -27,10 +27,12 @@ public class CaseEditorInventory {
         var config = plugin.getConfigs().getPluginConfig().getGui();
 
         int size = normalizeSize(config.getPreviewSize());
-        String title = config.getEditingTitle().replace("%case%", caseData.getDisplayName());
+        var appearance = caseData.getAppearance();
+
+        var title = MessageUtility.guiTitle(appearance != null && appearance.isEnabled() ? appearance.getEditingTitle() : null, config.getEditingTitle(), caseData);
 
         CaseEditorHolder holder = new CaseEditorHolder(caseData);
-        Inventory inventory = Bukkit.createInventory(holder, size, MessageUtility.deserialize(title));
+        Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.setInventory(inventory);
 
         fillBackground(inventory);
