@@ -6,6 +6,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import pl.karatiodev.cases.config.section.CaseAppearanceSection;
 import pl.karatiodev.cases.config.section.GuiDecorationSection;
 
 import java.util.ArrayList;
@@ -70,6 +71,19 @@ public final class CaseInventoryItems {
         if(decoration.getCustomModelData() > 0) meta.setCustomModelData(decoration.getCustomModelData());
 
         item.setItemMeta(meta);
+        return item;
+    }
+
+    public static ItemStack createButton(CaseAppearanceSection appearance, String buttonId, Material defaultMaterial, String defaultName){
+        if(appearance == null || !appearance.isEnabled()) return createButton(defaultMaterial, defaultName);
+        if(appearance.getButtons() == null) return createButton(defaultMaterial, defaultName);
+
+        GuiDecorationSection button = appearance.getButtons().get(buttonId);
+        if(button == null) return createButton(defaultMaterial, defaultName);
+
+        ItemStack item = createDecoration(button);
+        if(item == null) return createButton(defaultMaterial, defaultName);
+
         return item;
     }
 }
