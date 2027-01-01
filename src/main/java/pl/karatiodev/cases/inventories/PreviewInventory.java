@@ -35,9 +35,7 @@ public final class PreviewInventory {
         Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.setInventory(inventory);
 
-        for(int slot = 0; slot < size; slot++){
-            GuiBackgroundUtility.apply(inventory, caseData.getAppearance());
-        }
+        GuiBackgroundUtility.apply(inventory, appearance);
 
         int rewardSlot = 10;
 
