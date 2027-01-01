@@ -27,6 +27,24 @@ public class CaseAppearanceSection extends OkaeriConfig {
             "GGGGGGGGG"
     ));
 
+    private List<String> editorBackground = new ArrayList<>(List.of(
+            "GGGGGGGGG",
+            "G.......G",
+            "G.......G",
+            "G.......G",
+            "GGGGGGGGG",
+            "GGGGGGGGG"
+    ));
+
+    private List<String> animationBackground = new ArrayList<>(List.of(
+            "GGGGGGGGG",
+            ".........",
+            "GGGGGGGGG"
+    ));
+
+    private Map<String, GuiDecorationSection> buttons = new LinkedHashMap<>();
+    private List<Integer> previewButtons = new ArrayList<>();
+    private List<Integer> editorButtons = new ArrayList<>();
     private Map<String, GuiDecorationSection> decorations = new LinkedHashMap<>();
 
     public CaseAppearanceSection() {
