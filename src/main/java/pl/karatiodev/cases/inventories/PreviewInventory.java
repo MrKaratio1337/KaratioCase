@@ -73,8 +73,12 @@ public final class PreviewInventory {
     }
 
     private static Material materialOrDefault(String name, Material fallback){
-        Material material = Material.matchMaterial(name);
-        return material == null ? fallback : material;
+        if(name == null || name.isBlank()) return fallback;
+
+        Material material = Material.matchMaterial(name.trim());
+        if(material == null || material.isAir() || !material.isItem()) return fallback;
+
+        return material;
     }
 
     private static boolean isValidSlot(int slot, int size){
