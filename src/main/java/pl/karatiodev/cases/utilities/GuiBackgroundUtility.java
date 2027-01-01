@@ -13,15 +13,13 @@ import java.util.Map;
 @UtilityClass
 public class GuiBackgroundUtility {
 
-    public static void apply(Inventory inventory, CaseAppearanceSection appearance){
+    public static void apply(Inventory inventory, CaseAppearanceSection appearance, List<String> background){
         if(inventory == null) return;
 
         if(appearance == null || !appearance.isEnabled()) {
             applyDefault(inventory);
             return;
         }
-
-        List<String> background = appearance.getBackground();
 
         if(!isValidLayout(background, inventory.getSize()) || appearance.getDecorations() == null){
             applyDefault(inventory);
@@ -50,6 +48,10 @@ public class GuiBackgroundUtility {
                 inventory.setItem(slot, item == null ? null : item.clone());
             }
         }
+    }
+
+    public static void apply(Inventory inventory, CaseAppearanceSection appearance){
+        apply(inventory, appearance, appearance == null ? null : appearance.getBackground());
     }
 
     private static void applyDefault(Inventory inventory){
